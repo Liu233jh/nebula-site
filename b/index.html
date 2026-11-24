@@ -1903,22 +1903,39 @@ setTimeout(revealAll,400);
   document.querySelectorAll('[data-gb]').forEach(mountG);
 })();
 
-/* ---------- CDN 503 自愈：加载失败的图延迟重载一次 ---------- */
+/* ---------- CDN 降级自愈：失败图按 jsDelivr 域链轮换（见尾部降级脚本），兜底 github.io ---------- */
 addEventListener('load',function(){
   setTimeout(function(){
     var imgs=document.images;
     for(var i=0;i<imgs.length;i++){
       var im=imgs[i];
       if(im.complete&&im.naturalWidth===0&&im.src&&im.src.indexOf('http')===0){
-        (function(im){var s=im.src;im.src='data:,';
-          setTimeout(function(){im.src=s},1200)})(im);
+        (function(im){
+          var s=im.src,fb=window.__nextSrc?window.__nextSrc(s):null;
+          im.src='data:,';
+          setTimeout(function(){im.src=fb||s},1200);
+        })(im);
       }
     }
   },2500);
 });
 
 </script>
-</body>
+<script>(function(){
+var doms=['cdn.jsdelivr.net','gcore.jsdelivr.net','testingcf.jsdelivr.net'];
+window.__nextSrc=function(s){
+  var m=s.match(/https:\/\/([a-z0-9.]+)\.jsdelivr\.net/);
+  if(!m)return null;
+  var i=doms.indexOf(m[1]);
+  if(i<0||i>=doms.length-1)return s.replace(/https:\/\/[a-z0-9.]+\.jsdelivr\.net\/gh\/liu233jh\/nebula-site@main\//,'https://liu233jh.github.io/nebula-site/');
+  return s.replace(m[1]+'.jsdelivr.net',doms[i+1]+'.jsdelivr.net');
+};
+document.addEventListener('error',function(e){
+  var t=e.target;if(!t||!t.src)return;
+  var n=window.__nextSrc(t.src);
+  if(n)t.src=n;
+},true);
+})();</script></body>
 </html>
 
 <style>

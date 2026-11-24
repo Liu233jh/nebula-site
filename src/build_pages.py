@@ -88,6 +88,24 @@ for f in ('pbase.webp', 'rbot.webp', 'plow.webp'):
     open(OUT + 'art/' + f, 'wb').write(open(SRC + 'art/' + f, 'rb').read())
 print('art assets copied')
 
+# ---- jsDelivr 多级降级链：cdn -> gcore -> testingcf -> github.io ----
+_FALLBACK = """<script>(function(){
+var doms=['cdn.jsdelivr.net','gcore.jsdelivr.net','testingcf.jsdelivr.net'];
+window.__nextSrc=function(s){
+  var m=s.match(/https:\\/\\/([a-z0-9.]+)\\.jsdelivr\\.net/);
+  if(!m)return null;
+  var i=doms.indexOf(m[1]);
+  if(i<0||i>=doms.length-1)return s.replace(/https:\\/\\/[a-z0-9.]+\\.jsdelivr\\.net\\/gh\\/liu233jh\\/nebula-site@main\\//,'https://liu233jh.github.io/nebula-site/');
+  return s.replace(m[1]+'.jsdelivr.net',doms[i+1]+'.jsdelivr.net');
+};
+document.addEventListener('error',function(e){
+  var t=e.target;if(!t||!t.src)return;
+  var n=window.__nextSrc(t.src);
+  if(n)t.src=n;
+},true);
+})();</script>"""
+shell = shell.replace('</body>', _FALLBACK + '</body>')
+
 A = shell.replace(ART, figA)
 B = shell.replace(ART, figB)
 assert '__ART__' not in B, 'B版人物未替换'
